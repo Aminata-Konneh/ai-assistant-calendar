@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useState } from 'react';
 import './ai-modal.css';
 import AI_Email_Scanner from '../components/ai-email-scanner';
+import { ChevronLeft } from "lucide-react";
 
 function AI_assistant() {
     const [showPanel, setShowPanel] = useState(false);
@@ -14,7 +15,6 @@ function AI_assistant() {
 
     const closePanel = () => {
         setShowPanel(false);
-        // current bug: the modal won't close
     }
 
     return (
@@ -27,26 +27,15 @@ function AI_assistant() {
             <div className="panel-overlay">
                 <div className="panel">
                     <div className="panel-header">
-                        <h1 className="panel-header-label">Tabs</h1>
+                        <h1 className="panel-header-label">Email Scanner</h1>
                         <button className='panel-close-button' onClick={closePanel}>
-                            <X strokeWidth={3} size={20}/>
+                            <ChevronLeft />
                         </button>
                     </div>
-                    {/* Tab Navigation */}
-                    {/* <div className="tabs">
-                        <button 
-                            className="tabs-button"
-                            onClick={() => setActiveTab('scanner')}
-                            
-                        >
-                            Email Scanner
-                        </button>
-                        <button className="tabs-button">
-                            AI Chat Assistant
-                        </button>
-                    </div> */}
+                    
                     {/* Content */}
-                    <AI_Email_Scanner visible = {showPanel}/>
+                    <AI_Email_Scanner 
+                    />
                     
                 </div>
             </div>

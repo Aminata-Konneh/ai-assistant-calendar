@@ -260,10 +260,8 @@ app.post('/api/emails/fetch', async (req, res) => {
 app.post('/api/emails/analyze', async (req, res) => {
     const { emails } = req.body; // contains the fetched emails
 
-    if (emails.length === 0) {
-        return res.status(401).json({
-            error: 'No emails to error'
-        });
+    if (!emails || emails.length === 0) {
+        return res.json({ events: [], scanned: 0, message: "No matching emails found"})
     }
     console.log(`Analyzing ${emails.length} emails`);
     try {
@@ -335,6 +333,9 @@ app.post('/api/emails/analyze', async (req, res) => {
     }
 })
 
+// adds analyzed emails to the Supabase
+
+
 // add specific event to Supabase
 app.post('/api/events/add', async (req, res) => {
     const { event } = req.body; //obtains the specific event (from frontend) 
@@ -382,6 +383,7 @@ app.post('/api/events/add', async (req, res) => {
         res.status(500).json({error: 'Failed to add event'});
     }
 })
+
 
 // Sanity check
 app.get('/api/health', (req, res) => {

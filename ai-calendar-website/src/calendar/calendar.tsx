@@ -6,29 +6,15 @@ import interactionPlugin from '@fullcalendar/interaction'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import './calendar.css';
+import type {CalendarEvents, EventDate} from '../types/event';
+// import { emptyEvent } from '../types/event';
 import Modal from 'react-modal';
+import EventModal from './event_modal';
 
 if (typeof window !== 'undefined') {
     Modal.setAppElement('#root');
 }
 
-interface CalendarEvents {
-	id?:string;
-	title: string;
-	start: string;
-	end?: string;
-	location?: string;
-	description?: string;
-}
-
-interface EventDate {
-    id?: string;
-    title: string;
-    start_time: string;
-    end_time: string;
-    location: string;
-    description: string;
-}
 
 function Calendar() {
         // Will store all the events within the calendar events table
@@ -89,9 +75,12 @@ function Calendar() {
 
 
         // When a user clicks on an event (to edit; needed for eventClick)
-        const editEventClick = (event: EventDate) => {
-            //finds event that was clicked
-            const cur = events.find(eve => eve.id === event.id)
+        const editEventClick = (id: string) => {
+            console.log('Clicked Event', id)
+            // finds event that was clicked
+            const cur = events.find(eve => String(eve.id) === String(id))
+            console.log('Found:', cur);
+
             //updates the new event
             if (cur) {
                 setNewEvent({
@@ -203,74 +192,20 @@ function Calendar() {
                 selectable={true}
                 events={events}
                 dateClick={newEventClick}
-                eventClick={editEventClick}
+                eventClick={(info) => editEventClick(info.event.id)}
+                eventDisplay="block"
             />
             {/* React Modal */}
-            <Modal
+            <EventModal
                 isOpen={showModal}
-                onRequestClose={closeModal}
-                contentLabel={newEvent.id ? "Edit Event": "Add New Event"}
-                shouldCloseOnOverlayClick={true}
-                shouldCloseOnEsc={true}
-                overlayClassName="modal-overlay"
-                className="modal-content"
-            >
-                <div className="modal-header">
-                    <h2 className="title">{newEvent.id ? "Edit Event": "Add New Event"}</h2>
-                    <button className="modal-close-button" onClick={closeModal}>x</button>
-                </div>
-                <div className="modal-body">
-                    <div className="modal-group">
-                        <label>Event Title <span className="red-star">*</span></label>
-                        <input type="text" value={newEvent.title} 
-                        onChange={(e) => setNewEvent({...newEvent, title: e.target.value})}
-                        placeholder="Meeting with the team"
-                        />
-                    </div>
+                event={newEvent}
+                onClose={closeModal}
+                onChange={setNewEvent}
+                onSave={updateEvents}
+                onDelete={deleteEvent}
+            />
 
-                    <div className="modal-group">
-                        <label>Start Time <span className="red-star">*</span></label>
-                        <input type="datetime-local"
-                        value={newEvent.start_time}
-                        onChange={(e) => setNewEvent({...newEvent, start_time: e.target.value})}
-                        />
-                    </div>
-
-                    <div className="modal-group">
-                        <label>End Time <span className="red-star">*</span></label>
-                        <input type="datetime-local"
-                        value={newEvent.end_time}
-                        onChange={(e) => setNewEvent({...newEvent, end_time: e.target.value})}
-                        />
-                    </div>
-
-                <div className="modal-group">
-                    <label>Location</label>
-                    <input type="text"
-                    value={newEvent.location}
-                    onChange={(e) => setNewEvent({...newEvent, location: e.target.value})}
-                    placeholder='Address or Zoom link'
-                    />
-                </div>
-                <div className='modal-group'>
-                     <label>Description</label>
-                     <textarea value={newEvent.description}
-                     onChange={(e) => setNewEvent({...newEvent, description: e.target.value})}
-                     placeholder="Additional details..."
-                     />
-                </div>
-            </div>
-            <div className='modal-footer'>
-                <button className="save-button" onClick={updateEvents}>
-                    Save
-                </button>
-                {newEvent.id && (
-                    <button onClick={deleteEvent}>
-                        Delete
-                    </button>
-                )}
-            </div>
-        </Modal>
+            
     </div>
     )
 }
